@@ -1,0 +1,6 @@
+@HealthFox.Api_HostAddress = http://localhost:5280
+
+GET {{HealthFox.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

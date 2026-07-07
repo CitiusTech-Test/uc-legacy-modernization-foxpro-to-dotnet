@@ -1,0 +1,58 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HealthFox.Domain", "HealthFox.Domain\HealthFox.Domain.csproj", "{EF43338B-6CC7-4C9F-8D6E-085BD0498683}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HealthFox.Application", "HealthFox.Application\HealthFox.Application.csproj", "{0A3ADA54-2DFE-49E5-8C0A-7BD81AEB1F9B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HealthFox.Infrastructure", "HealthFox.Infrastructure\HealthFox.Infrastructure.csproj", "{D3A3A090-C2B0-4EDA-9F50-CDBE34715DCD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HealthFox.Api", "HealthFox.Api\HealthFox.Api.csproj", "{CB53ADE4-382A-40A6-BF6B-DBEFA238CACD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HealthFox.Web", "HealthFox.Web\HealthFox.Web.csproj", "{5347A156-8931-4FA7-8963-D2EB62AD3733}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HealthFox.Tests", "..\tests\HealthFox.Tests\HealthFox.Tests.csproj", "{AABBC6C7-076F-48C2-9793-617AAB3971F1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DbfMigrator", "..\tools\DbfMigrator\DbfMigrator.csproj", "{B74015AB-2F4A-489D-B952-CEBC6FD940BA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{EF43338B-6CC7-4C9F-8D6E-085BD0498683}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EF43338B-6CC7-4C9F-8D6E-085BD0498683}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EF43338B-6CC7-4C9F-8D6E-085BD0498683}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EF43338B-6CC7-4C9F-8D6E-085BD0498683}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0A3ADA54-2DFE-49E5-8C0A-7BD81AEB1F9B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0A3ADA54-2DFE-49E5-8C0A-7BD81AEB1F9B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0A3ADA54-2DFE-49E5-8C0A-7BD81AEB1F9B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0A3ADA54-2DFE-49E5-8C0A-7BD81AEB1F9B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D3A3A090-C2B0-4EDA-9F50-CDBE34715DCD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3A3A090-C2B0-4EDA-9F50-CDBE34715DCD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3A3A090-C2B0-4EDA-9F50-CDBE34715DCD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3A3A090-C2B0-4EDA-9F50-CDBE34715DCD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CB53ADE4-382A-40A6-BF6B-DBEFA238CACD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CB53ADE4-382A-40A6-BF6B-DBEFA238CACD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CB53ADE4-382A-40A6-BF6B-DBEFA238CACD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CB53ADE4-382A-40A6-BF6B-DBEFA238CACD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5347A156-8931-4FA7-8963-D2EB62AD3733}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5347A156-8931-4FA7-8963-D2EB62AD3733}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5347A156-8931-4FA7-8963-D2EB62AD3733}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5347A156-8931-4FA7-8963-D2EB62AD3733}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AABBC6C7-076F-48C2-9793-617AAB3971F1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AABBC6C7-076F-48C2-9793-617AAB3971F1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AABBC6C7-076F-48C2-9793-617AAB3971F1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AABBC6C7-076F-48C2-9793-617AAB3971F1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B74015AB-2F4A-489D-B952-CEBC6FD940BA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B74015AB-2F4A-489D-B952-CEBC6FD940BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B74015AB-2F4A-489D-B952-CEBC6FD940BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B74015AB-2F4A-489D-B952-CEBC6FD940BA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

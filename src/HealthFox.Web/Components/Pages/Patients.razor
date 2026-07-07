@@ -1,0 +1,128 @@
+@page "/patients"
+@rendermode InteractiveServer
+@inject PatientService PatientSvc
+
+<PageTitle>Patients</PageTitle>
+
+<h1>Patients</h1>
+
+<div class="row">
+    <div class="col-lg-7">
+        <input class="form-control mb-2" placeholder="Filter by name or MRN..."
+               @bind="_filter" @bind:event="oninput" />
+        @if (_patients is null)
+        {
+            <p><em>Loading...</em></p>
+        }
+        else
+        {
+            <table class="table table-sm table-striped">
+                <thead>
+                    <tr><th>MRN</th><th>Name</th><th>Age</th><th>Payer</th><th class="text-end">Balance</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Filtered)
+                    {
+                        <tr>
+                            <td>@p.Mrn</td>
+                            <td>@p.FirstName @p.LastName</td>
+                            <td>@p.Age</td>
+                            <td>@p.PayerCode</td>
+                            <td class="text-end">@p.Balance.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Register patient</div>
+            <div class="card-body">
+                <EditForm Model="_form" OnValidSubmit="Create" FormName="newPatient">
+                    <div class="mb-2"><input class="form-control" placeholder="Last name" @bind="_form.LastName" /></div>
+                    <div class="mb-2"><input class="form-control" placeholder="First name" @bind="_form.FirstName" /></div>
+                    <div class="mb-2"><label class="form-label small">Date of birth</label>
+                        <input type="date" class="form-control" @bind="_form.DateOfBirth" /></div>
+                    <div class="mb-2">
+                        <select class="form-select" @bind="_form.Sex">
+                            <option value="M">Male</option><option value="F">Female</option><option value="X">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-2"><input class="form-control" placeholder="Province (e.g. ON)" @bind="_form.Province" /></div>
+                    <div class="mb-2"><input class="form-control" placeholder="Postal (A1A 1A1)" @bind="_form.PostalCode" /></div>
+                    <div class="mb-2">
+                        <select class="form-select" @bind="_form.PayerCode">
+                            @if (_payers is not null)
+                            {
+                                @foreach (var pay in _payers)
+                                {
+                                    <option value="@pay">@pay</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Create</button>
+                </EditForm>
+                @if (_message is not null)
+                {
+                    <div class="alert @(_error ? "alert-danger" : "alert-success") mt-2 py-1 mb-0">@_message</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private IReadOnlyList<PatientDto>? _patients;
+    private List<string>? _payers;
+    private string _filter = string.Empty;
+    private string? _message;
+    private bool _error;
+    private readonly PatientForm _form = new();
+
+    private IEnumerable<PatientDto> Filtered =>
+        _patients!.Where(p =>
+            string.IsNullOrWhiteSpace(_filter) ||
+            $"{p.FirstName} {p.LastName} {p.Mrn}".Contains(_filter, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        _patients = await PatientSvc.GetAllAsync();
+        _payers = new List<string> { "OHIP", "RAMQ", "SUNL", "MANU", "SELF" };
+    }
+
+    private async Task Create()
+    {
+        var req = new CreatePatientRequest(
+            _form.LastName, _form.FirstName, _form.DateOfBirth, _form.Sex,
+            string.Empty, string.Empty, string.Empty, _form.Province, _form.PostalCode, _form.PayerCode);
+        var result = await PatientSvc.CreateAsync(req);
+        _error = !result.Success;
+        _message = result.Success ? $"Created {result.Value!.Mrn}." : result.Error;
+        if (result.Success)
+        {
+            _patients = await PatientSvc.GetAllAsync();
+            _form.Reset();
+        }
+    }
+
+    private sealed class PatientForm
+    {
+        public string LastName { get; set; } = string.Empty;
+        public string FirstName { get; set; } = string.Empty;
+        public DateOnly DateOfBirth { get; set; } = new(1990, 1, 1);
+        public string Sex { get; set; } = "M";
+        public string Province { get; set; } = "ON";
+        public string PostalCode { get; set; } = string.Empty;
+        public string PayerCode { get; set; } = "OHIP";
+
+        public void Reset()
+        {
+            LastName = FirstName = PostalCode = string.Empty;
+            DateOfBirth = new(1990, 1, 1);
+            Sex = "M"; Province = "ON"; PayerCode = "OHIP";
+        }
+    }
+}

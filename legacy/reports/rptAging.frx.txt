@@ -1,0 +1,12 @@
+*==============================================================================
+* Report.....: rptAging.FRX  (binary in real VFP; documented here as text)
+* Data source: cursor csrAging built by REPORTS.PRG > RptAging
+* Layout......:
+*   Page header : "ACCOUNTS RECEIVABLE AGING - as of <date>"
+*   Detail band : bucket | total open patient responsibility
+*   Summary     : grand total
+* Migration note: replaced by a Blazor A/R aging page + API endpoint.
+*==============================================================================
+FIELDS BOUND:
+    csrAging.bucket -> "Aging Bucket" (CURRENT / 30 / 60 / 90+)
+    csrAging.total  -> "Open Patient $"

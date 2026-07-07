@@ -1,0 +1,17 @@
+*==============================================================================
+* Report.....: rptSchedule.FRX  (binary in real VFP; documented here as text)
+* Data source: cursor csrSched built by REPORTS.PRG > RptDailySchedule
+* Layout......:
+*   Page header : "DAILY SCHEDULE - <date>"
+*   Group by    : provider last name
+*   Detail band : apptime | patient (last, first) | svccode | status
+*   Summary     : count of appointments
+* Migration note: replaced by a Blazor page + printable HTML/PDF view.
+*==============================================================================
+FIELDS BOUND:
+    csrSched.apptime    -> "Time"     (C5)
+    csrSched.provlast   -> "Provider" (group)
+    csrSched.ptlast     -> "Patient (Last)"
+    csrSched.ptfirst    -> "Patient (First)"
+    csrSched.svccode    -> "Service"
+    csrSched.status     -> "Status"
