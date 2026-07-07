@@ -1,0 +1,147 @@
+@page "/appointments"
+@rendermode InteractiveServer
+@inject AppointmentService ApptSvc
+@inject PatientService PatientSvc
+@inject ReferenceService Reference
+
+<PageTitle>Appointments</PageTitle>
+
+<h1>Appointments</h1>
+
+<div class="row">
+    <div class="col-lg-7">
+        @if (_appointments is null)
+        {
+            <p><em>Loading...</em></p>
+        }
+        else
+        {
+            <table class="table table-sm table-striped">
+                <thead>
+                    <tr><th>Appt</th><th>Date</th><th>Time</th><th>Patient</th><th>Provider</th><th>Svc</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in _appointments)
+                    {
+                        <tr>
+                            <td>@a.ApptId</td>
+                            <td>@a.Date.ToString("yyyy-MM-dd")</td>
+                            <td>@a.Time</td>
+                            <td>@a.PatientName</td>
+                            <td>@a.ProviderName</td>
+                            <td>@a.ServiceCode</td>
+                            <td>@a.Status</td>
+                            <td>
+                                @if (a.Status == AppointmentStatus.Scheduled)
+                                {
+                                    <button class="btn btn-sm btn-outline-success"
+                                            @onclick="() => SetStatus(a.ApptId, AppointmentStatus.Completed)">Complete</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Book appointment</div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <select class="form-select" @bind="_form.PatientMrn">
+                        <option value="">-- patient --</option>
+                        @if (_patients is not null)
+                        {
+                            @foreach (var p in _patients)
+                            {
+                                <option value="@p.Mrn">@p.FirstName @p.LastName (@p.Mrn)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <select class="form-select" @bind="_form.ProviderNpi">
+                        <option value="">-- provider --</option>
+                        @if (_providers is not null)
+                        {
+                            @foreach (var pr in _providers.Where(x => x.Active))
+                            {
+                                <option value="@pr.Npi">Dr. @pr.LastName (@pr.Specialty)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <select class="form-select" @bind="_form.ServiceCode">
+                        <option value="">-- service --</option>
+                        @if (_services is not null)
+                        {
+                            @foreach (var s in _services)
+                            {
+                                <option value="@s.Code">@s.Code &mdash; @s.Description</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="mb-2"><input type="date" class="form-control" @bind="_form.Date" /></div>
+                <div class="mb-2"><input class="form-control" placeholder="Time HH:mm" @bind="_form.Time" /></div>
+                <div class="mb-2"><input type="number" class="form-control" placeholder="Duration (min)" @bind="_form.Duration" /></div>
+                <button class="btn btn-primary" @onclick="Book">Book</button>
+                @if (_message is not null)
+                {
+                    <div class="alert @(_error ? "alert-danger" : "alert-success") mt-2 py-1 mb-0">@_message</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private IReadOnlyList<AppointmentDto>? _appointments;
+    private IReadOnlyList<PatientDto>? _patients;
+    private IReadOnlyList<ProviderDto>? _providers;
+    private IReadOnlyList<ServiceCodeDto>? _services;
+    private string? _message;
+    private bool _error;
+    private readonly BookForm _form = new();
+
+    protected override async Task OnInitializedAsync() => await Reload();
+
+    private async Task Reload()
+    {
+        _appointments = await ApptSvc.GetAllAsync();
+        _patients = await PatientSvc.GetAllAsync();
+        _providers = await Reference.GetProvidersAsync();
+        _services = await Reference.GetServicesAsync();
+    }
+
+    private async Task Book()
+    {
+        var req = new BookAppointmentRequest(
+            _form.PatientMrn, _form.ProviderNpi, _form.Date, _form.Time, _form.Duration, _form.ServiceCode);
+        var result = await ApptSvc.BookAsync(req);
+        _error = !result.Success;
+        _message = result.Success ? $"Booked {result.Value!.ApptId}." : result.Error;
+        if (result.Success) await Reload();
+    }
+
+    private async Task SetStatus(string apptId, AppointmentStatus status)
+    {
+        var result = await ApptSvc.SetStatusAsync(apptId, status);
+        _error = !result.Success;
+        _message = result.Success ? $"{apptId} -> {status}." : result.Error;
+        await Reload();
+    }
+
+    private sealed class BookForm
+    {
+        public string PatientMrn { get; set; } = string.Empty;
+        public string ProviderNpi { get; set; } = string.Empty;
+        public string ServiceCode { get; set; } = string.Empty;
+        public DateOnly Date { get; set; } = DateOnly.FromDateTime(DateTime.Today.AddDays(1));
+        public string Time { get; set; } = "09:00";
+        public int Duration { get; set; } = 20;
+    }
+}

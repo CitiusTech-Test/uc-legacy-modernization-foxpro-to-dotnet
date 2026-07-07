@@ -1,0 +1,76 @@
+@page "/reports"
+@rendermode InteractiveServer
+@inject ReportService ReportSvc
+
+<PageTitle>Reports</PageTitle>
+
+<h1>Reports</h1>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card mb-3">
+            <div class="card-header">Daily schedule (BR-21)</div>
+            <div class="card-body">
+                <div class="input-group mb-2">
+                    <input type="date" class="form-control" @bind="_date" />
+                    <button class="btn btn-primary" @onclick="LoadSchedule">Show</button>
+                </div>
+                @if (_schedule is null)
+                {
+                    <p class="mb-0"><em>Pick a date.</em></p>
+                }
+                else if (_schedule.Count == 0)
+                {
+                    <p class="mb-0"><em>No appointments.</em></p>
+                }
+                else
+                {
+                    <table class="table table-sm table-striped mb-0">
+                        <thead><tr><th>Time</th><th>Provider</th><th>Patient</th><th>Svc</th><th>Status</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in _schedule)
+                            {
+                                <tr><td>@r.Time</td><td>@r.ProviderName</td><td>@r.PatientName</td><td>@r.ServiceCode</td><td>@r.Status</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">A/R aging (BR-22)</div>
+            <div class="card-body">
+                @if (_aging is null)
+                {
+                    <p><em>Loading...</em></p>
+                }
+                else
+                {
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Bucket</th><th class="text-end">Open A/R</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in _aging)
+                            {
+                                <tr><td>@r.Bucket</td><td class="text-end">@r.Total.ToString("C")</td></tr>
+                            }
+                            <tr class="fw-bold"><td>Total</td><td class="text-end">@_aging.Sum(x => x.Total).ToString("C")</td></tr>
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private IReadOnlyList<ScheduleRowDto>? _schedule;
+    private IReadOnlyList<AgingRowDto>? _aging;
+    private DateOnly _date = DateOnly.FromDateTime(DateTime.Today.AddDays(1));
+
+    protected override async Task OnInitializedAsync() => _aging = await ReportSvc.AgingAsync();
+
+    private async Task LoadSchedule() => _schedule = await ReportSvc.DailyScheduleAsync(_date);
+}

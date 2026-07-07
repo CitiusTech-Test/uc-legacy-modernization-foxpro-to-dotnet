@@ -1,0 +1,161 @@
+@page "/billing"
+@rendermode InteractiveServer
+@inject BillingService BillingSvc
+@inject PatientService PatientSvc
+@inject ReferenceService Reference
+
+<PageTitle>Billing</PageTitle>
+
+<h1>Billing</h1>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card mb-3">
+            <div class="card-header">Charge calculator (BR-06..BR-10)</div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <select class="form-select" @bind="_mrn">
+                        <option value="">-- patient --</option>
+                        @if (_patients is not null)
+                        {
+                            @foreach (var p in _patients)
+                            {
+                                <option value="@p.Mrn">@p.FirstName @p.LastName (@p.PayerCode)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <select class="form-select" @bind="_service">
+                        <option value="">-- service --</option>
+                        @if (_services is not null)
+                        {
+                            @foreach (var s in _services)
+                            {
+                                <option value="@s.Code">@s.Code &mdash; @s.Description ($@s.BaseFee)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <button class="btn btn-outline-primary me-2" @onclick="Preview">Preview</button>
+                <button class="btn btn-primary" @onclick="Post">Post charge</button>
+
+                @if (_preview is not null)
+                {
+                    <table class="table table-sm mt-3 mb-0">
+                        <tbody>
+                            <tr><td>Base fee</td><td class="text-end">@_preview.BaseFee.ToString("C")</td></tr>
+                            <tr><td>Senior discount</td><td class="text-end">-@_preview.SeniorDiscount.ToString("C")</td></tr>
+                            <tr><td>Discounted fee</td><td class="text-end">@_preview.DiscountedFee.ToString("C")</td></tr>
+                            <tr><td>Insurance paid</td><td class="text-end">-@_preview.InsurancePaid.ToString("C")</td></tr>
+                            <tr><td>Tax (HST)</td><td class="text-end">@_preview.Tax.ToString("C")</td></tr>
+                            <tr class="fw-bold"><td>Patient responsibility</td><td class="text-end">@_preview.PatientResponsibility.ToString("C")</td></tr>
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Apply payment (BR-13)</div>
+            <div class="card-body">
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input type="number" step="0.01" class="form-control" @bind="_payAmount" />
+                    <button class="btn btn-primary" @onclick="Pay">Apply to selected patient</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Charges for selected patient</div>
+            <div class="card-body">
+                @if (string.IsNullOrEmpty(_mrn))
+                {
+                    <p class="mb-0"><em>Select a patient.</em></p>
+                }
+                else if (_charges is null || _charges.Count == 0)
+                {
+                    <p class="mb-0"><em>No charges.</em></p>
+                }
+                else
+                {
+                    <table class="table table-sm table-striped mb-0">
+                        <thead>
+                            <tr><th>Bill</th><th>Svc</th><th>Date</th><th class="text-end">Pat.Resp</th><th>Status</th><th>Aging</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in _charges)
+                            {
+                                <tr>
+                                    <td>@c.BillId</td>
+                                    <td>@c.ServiceCode</td>
+                                    <td>@c.BillDate.ToString("yyyy-MM-dd")</td>
+                                    <td class="text-end">@c.PatientResponsibility.ToString("C")</td>
+                                    <td>@c.Status</td>
+                                    <td>@c.AgingBucket</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+        @if (_message is not null)
+        {
+            <div class="alert @(_error ? "alert-danger" : "alert-success") mt-2">@_message</div>
+        }
+    </div>
+</div>
+
+@code {
+    private IReadOnlyList<PatientDto>? _patients;
+    private IReadOnlyList<ServiceCodeDto>? _services;
+    private IReadOnlyList<BillingChargeDto>? _charges;
+    private ChargePreviewDto? _preview;
+    private string _mrn = string.Empty;
+    private string _service = string.Empty;
+    private decimal _payAmount;
+    private string? _message;
+    private bool _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _patients = await PatientSvc.GetAllAsync();
+        _services = await Reference.GetServicesAsync();
+    }
+
+    private async Task LoadCharges()
+    {
+        if (!string.IsNullOrEmpty(_mrn))
+            _charges = await BillingSvc.GetForPatientAsync(_mrn);
+    }
+
+    private async Task Preview()
+    {
+        _message = null;
+        var result = await BillingSvc.PreviewAsync(_mrn, _service);
+        _error = !result.Success;
+        if (result.Success) _preview = result.Value;
+        else _message = result.Error;
+        await LoadCharges();
+    }
+
+    private async Task Post()
+    {
+        var result = await BillingSvc.PostAsync(new PostChargeRequest(_mrn, string.Empty, _service));
+        _error = !result.Success;
+        _message = result.Success ? $"Posted {result.Value!.BillId}." : result.Error;
+        await LoadCharges();
+    }
+
+    private async Task Pay()
+    {
+        var result = await BillingSvc.ApplyPaymentAsync(new ApplyPaymentRequest(_mrn, _payAmount));
+        _error = !result.Success;
+        _message = result.Success ? $"Applied {result.Value.ToString("C")}." : result.Error;
+        await LoadCharges();
+    }
+}
